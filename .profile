@@ -16,19 +16,18 @@ if [ -n "$BASH_VERSION" ]; then
     fi
 fi
 
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/bin" ] ; then
-    PATH="$HOME/bin:$PATH"
-fi
-
-# set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/.local/bin" ] ; then
-    PATH="$HOME/.local/bin:$PATH"
-fi
-
-# Cargo/Rust (needed for git hooks and non-interactive shells)
-if [ -d "$HOME/.cargo/bin" ] ; then
-    PATH="$HOME/.cargo/bin:$PATH"
+# User bins, in priority order (dedupe-safe; missing dirs are skipped).
+# Cargo/Rust is needed for git hooks and non-interactive shells.
+if [ -n "$BASH_VERSION" ]; then
+  path_prepend "$HOME/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"
+else
+  # POSIX sh has no path_prepend (it lives in .bashrc).
+  for _p in "$HOME/bin" "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+    if [ -d "$_p" ]; then
+      case ":$PATH:" in *":$_p:"*) ;; *) PATH="$_p:$PATH" ;; esac
+    fi
+  done
+  unset _p
 fi
 
 # Only auto-launch Byobu on SSH logins, and not if we're already inside tmux
@@ -39,6 +38,11 @@ fi
 if [ -n "$DISPLAY" ] && printf %s "$DISPLAY" | grep -qE '^127\.'; then export DISPLAY=:0; fi
 [ -z "$XAUTHORITY" ] && export XAUTHORITY="$HOME/.Xauthority"
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/paul/.local/bin:$PATH"
+# Re-run the final PATH pass from .bashrc: the prepends above run after
+# .bashrc in login shells.
+if [ -n "$BASH_VERSION" ]; then
+  path_prepend /usr/local/go/bin
+fi
+if [ -x /usr/local/go/bin/go ]; then
+  export GOROOT=/usr/local/go
+fi

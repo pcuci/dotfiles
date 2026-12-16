@@ -26,6 +26,30 @@ export WIN_IP=$(awk '/nameserver / {print $2; exit}' /etc/resolv.conf)
 export BUN_INSTALL="$HOME/.bun"
 export PNPM_HOME="$HOME/.local/share/pnpm"
 
+# PATH helpers (dedupe-safe).
+# path_prepend DIR...: move each existing DIR to the front of PATH, in the
+# given order (first argument ends up first). Missing directories are skipped,
+# and every DIR ends up in PATH only once.
+path_prepend() {
+  local dir entry result="" _noglob=0
+  for dir in "$@"; do
+    [ -d "$dir" ] || continue
+    result="${result:+$result:}$dir"
+  done
+  case $- in *f*) _noglob=1 ;; esac
+  set -f
+  local IFS=:
+  for entry in $PATH; do
+    case ":$result:" in
+      *":$entry:"*) ;;
+      *) result="${result:+$result:}$entry" ;;
+    esac
+  done
+  [ "$_noglob" -eq 1 ] || set +f
+  [ -n "$result" ] && PATH="${result%:}"
+  export PATH
+}
+
 # Add custom paths to PATH
 paths_to_add=(
   "$HOME/.local/bin"
@@ -52,7 +76,7 @@ if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
 fi
 
 # Ensure /usr/local/bin takes precedence over Homebrew
-export PATH="/usr/local/bin:$PATH"
+path_prepend /usr/local/bin
 
 
 # Configure no_proxy for Kubernetes
@@ -158,7 +182,29 @@ fi
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/paul/.local/bin:$PATH"
+path_prepend "$HOME/.local/bin"
 
 # opencode
-export PATH=/home/paul/.opencode/bin:$PATH
+path_prepend "$HOME/.opencode/bin"
+
+# Final PATH pass, after every other PATH mutation above.
+# Sun installs Go upgrade-in-place at /usr/local/go (my-ansible-role-go:
+# go_install_root=/usr/local) and Starship at /usr/local/bin/starship
+# (my-ansible-role-dev-tools: starship_install_path). Put the managed Go ahead
+# of any stale /etc/profile.d file (e.g. golang.sh) that pins an old GOROOT,
+# and drop repeated PATH entries.
+path_prepend /usr/local/go/bin
+if [ -x /usr/local/go/bin/go ]; then
+  export GOROOT=/usr/local/go
+fi
+
+# Prefer Sun-managed Starship over an older copy in ~/.local/bin. Done with a
+# function, not by reordering PATH, because ~/.local/bin also holds tools
+# (devbox, just, nsc) that would otherwise be shadowed by /usr/local/bin.
+if [ -x /usr/local/bin/starship ]; then
+  starship() {
+    /usr/local/bin/starship "$@"
+  }
+  # Export so scripts run from this shell (bash -c) see the managed Starship too.
+  export -f starship
+fi
