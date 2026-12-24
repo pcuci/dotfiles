@@ -1,0 +1,5 @@
+[global]
+# Submodules are upstream-owned.
+exclude = ["dotbot/**", "complete-alias/**", "fzf/**"]
+# Prose lines are not hard-wrapped here.
+disable = ["MD013"]
