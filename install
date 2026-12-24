@@ -91,7 +91,9 @@ echo "Running Dotbot..."
 "${BASEDIR}/${DIR_DOTBOT}/${DOTBOT_BIN}" -d "${BASEDIR}" -c "${CONFIG_FILE}"
 
 # Install Starship if necessary. With no starship.toml, Starship uses its built-in default prompt.
-if ! command -v starship >/dev/null 2>&1; then
+# On a machine with a Sun checkout, Sun installs and upgrades it; a second copy in ~/.local/bin
+# would hide the managed one and never be upgraded.
+if ! command -v starship >/dev/null 2>&1 && [[ ! -f "${HOME}/code/deposition.cloud/infra/compute/sun/local.yml" ]]; then
     echo "Installing Starship..."
     curl -fsSL https://starship.rs/install.sh | sh -s -- --bin-dir ~/.local/bin -y
 fi

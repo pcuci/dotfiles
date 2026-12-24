@@ -199,8 +199,8 @@ if [ -x /usr/local/go/bin/go ]; then
 fi
 
 # Prefer Sun-managed Starship over an older copy in ~/.local/bin. Done with a
-# function, not by reordering PATH, because ~/.local/bin also holds tools
-# (devbox, just, nsc) that would otherwise be shadowed by /usr/local/bin.
+# function, not by reordering PATH, because other commands in ~/.local/bin
+# must keep priority over their /usr/local/bin namesakes.
 if [ -x /usr/local/bin/starship ]; then
   starship() {
     /usr/local/bin/starship "$@"

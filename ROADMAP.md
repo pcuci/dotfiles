@@ -146,7 +146,7 @@ E5 can proceed in parallel with E2–E4 once licensing is resolved. E6 is not a 
 
 - [ ] Remove `--remote` from normal submodule installation and consume committed gitlinks.
 - [x] Move submodule advancement into a repository-owned pre-commit workflow that stages updated gitlinks for review.
-- [x] Eliminate duplicate Starship installation ownership; `install` owns installation and Starship uses its built-in default prompt.
+- [x] Eliminate duplicate Starship installation ownership; Sun owns Starship where a Sun checkout exists, `install` owns it elsewhere, and Starship uses its built-in default prompt.
 - [ ] Replace unpinned `curl | sh` provisioning with versioned, integrity-checked inputs.
 - [ ] Decide whether `complete-alias` remains a submodule or is replaced by native completion.
 
