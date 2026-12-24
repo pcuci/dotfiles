@@ -51,6 +51,9 @@
       path: gnupg/gpg-agent.conf
       create: true
       backup: true
+    ~/.gnupg/pinentry:
+      path: gnupg/pinentry
+      create: true
 
 - shell:
     - [

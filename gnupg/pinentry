@@ -1,0 +1,5 @@
+#!/bin/sh
+# Prefer the compact prompt, which fits small terminals. Sun installs it;
+# machines without it keep the curses dialog.
+[ -x /usr/bin/pinentry-tty ] && exec /usr/bin/pinentry-tty "$@"
+exec /usr/bin/pinentry-curses "$@"

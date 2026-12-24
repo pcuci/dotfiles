@@ -69,6 +69,7 @@ The `dotbot`, `complete-alias`, and `fzf` directories are upstream Git submodule
 - Dotbot's Python requirements
 - `xdg-mime` and optionally `update-desktop-database` for Cursor URI registration
 - `gpgconf` for GPG-agent reload
+- `pinentry-curses` for passphrase prompts; `gnupg/pinentry` prefers the more compact `pinentry-tty` when installed
 
 ### Development checks
 
